@@ -1,0 +1,37 @@
+# 微服务配置
+
+# 用户服务
+user_service:
+  name: "用户服务"
+  service_id: "svc_user"
+  gateway_path: "/api/user"
+  auth_type: "jwt"  # jwt / none
+  timeout: 30
+
+# 订单服务
+order_service:
+  name: "订单服务"
+  service_id: "svc_order"
+  gateway_path: "/api/order"
+  auth_type: "jwt"
+  timeout: 30
+  # 依赖服务
+  dependencies:
+    - user_service
+
+# 支付服务
+payment_service:
+  name: "支付服务"
+  service_id: "svc_payment"
+  gateway_path: "/api/payment"
+  auth_type: "jwt"
+  timeout: 30
+  # 依赖服务
+  dependencies:
+    - user_service
+    - order_service
+
+# 公共 Headers
+common_headers:
+  X-Request-ID: "auto-test"  # 请求追踪ID
+  X-Source: "automation"

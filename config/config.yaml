@@ -1,0 +1,57 @@
+# 环境配置
+gateway_url: "https://api.example.com"
+
+# 超时配置
+timeout: 30
+
+# 日志
+logging:
+  level: "INFO"
+
+env:
+  dev:
+    # Gateway 配置
+    gateway_url: "http://localhost:8080"
+    # 各微服务地址（内部调用）
+    services:
+      user_service: "http://localhost:8001"
+      order_service: "http://localhost:8002"
+      payment_service: "http://localhost:8003"
+    # 鉴权配置
+    auth:
+      gateway_token: "dev_gateway_token_xxx"
+      jwt_secret: "dev_jwt_secret_key"
+
+  staging:
+    gateway_url: "https://staging-api.example.com"
+    services:
+      user_service: "http://user-staging:8001"
+      order_service: "http://order-staging:8002"
+      payment_service: "http://payment-staging:8003"
+    auth:
+      gateway_token: "staging_gateway_token_xxx"
+      jwt_secret: "staging_jwt_secret_key"
+
+  prod:
+    gateway_url: "https://api.example.com"
+    services:
+      user_service: "http://user-prod:8001"
+      order_service: "http://order-prod:8002"
+      payment_service: "http://payment-prod:8003"
+    auth:
+      gateway_token: "prod_gateway_token_xxx"
+      jwt_secret: "prod_jwt_secret_key"
+
+# 默认测试账号（不同服务可用不同账号）
+test_accounts:
+  user_service:
+    username: "test_user_001"
+    password: "Test@123456"
+  
+  order_service:
+    username: "test_user_001"
+    password: "Test@123456"
+  
+  payment_service:
+    username: "test_user_001"
+    password: "Test@123456"
