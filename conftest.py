@@ -11,6 +11,7 @@ from core.auth import JWTAuth
 from clients.user_client import UserClient
 from clients.order_client import OrderClient
 from clients.payment_client import PaymentClient
+from core.thrift_client import ThriftClient
 
 
 # ========== 配置加载 ==========
@@ -29,6 +30,13 @@ def load_services_config() -> dict:
     """加载服务配置"""
     services_path = PROJECT_ROOT / "config" / "services.yaml"
     with open(services_path, "r", encoding="utf-8") as f:
+        return yaml.safe_load(f)
+
+
+def load_thrift_config() -> dict:
+    """加载 Thrift 配置"""
+    thrift_path = PROJECT_ROOT / "config" / "thrift.yaml"
+    with open(thrift_path, "r", encoding="utf-8") as f:
         return yaml.safe_load(f)
 
 
@@ -71,6 +79,12 @@ def config(env_name):
 def services_config():
     """服务配置"""
     return load_services_config()
+
+
+@pytest.fixture(scope="session")
+def thrift_config():
+    """Thrift 配置"""
+    return load_thrift_config()
 
 
 @pytest.fixture(scope="session")
@@ -229,3 +243,40 @@ def cleanup_order(order_client):
             order_client.cancel_order(order_id)
         except Exception:
             pass
+
+
+# ========== Thrift 客户端 Fixtures ==========
+
+@pytest.fixture(scope="session")
+def thrift_user_service_config(thrift_config):
+    """用户 Thrift 服务配置"""
+    svc = thrift_config.get("thrift_services", {}).get("user_service", {})
+    return {
+        "host": svc.get("host", "localhost"),
+        "port": svc.get("port", 9090),
+        "thrift_file": svc.get("thrift_file", "thrift/user.thrift")
+    }
+
+
+@pytest.fixture(scope="session")
+def user_thrift_client(thrift_user_service_config):
+    """用户服务 Thrift 客户端
+    
+    注意：需要在 gen-py 目录下有生成的 Thrift 代码
+    """
+    # 动态导入（需要先运行 thrift 编译命令）
+    try:
+        from clients.thrift_user_client import UserThriftClient
+        
+        client = UserThriftClient(
+            host=thrift_user_service_config["host"],
+            port=thrift_user_service_config["port"]
+        )
+        client.connect()
+        yield client
+        client.close()
+        
+    except ImportError as e:
+        pytest.skip(f"Thrift 客户端未配置: {e}")
+    except Exception as e:
+        pytest.skip(f"无法连接 Thrift 服务: {e}")

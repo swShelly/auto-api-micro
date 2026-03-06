@@ -3,6 +3,7 @@ pytest>=7.0.0
 requests>=2.28.0
 PyJWT>=2.6.0
 PyYAML>=6.0
+thrift>=0.16.0
 
 # 报告
 allure-pytest>=2.12.0

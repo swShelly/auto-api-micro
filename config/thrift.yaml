@@ -1,0 +1,22 @@
+# Thrift 服务配置
+
+# Thrift 服务地址（内部调用）
+thrift_services:
+  user_service:
+    host: "localhost"
+    port: 9090
+    # 对应的 Thrift 定义文件
+    thrift_file: "thrift/user.thrift"
+  
+  order_service:
+    host: "localhost"
+    port: 9091
+    thrift_file: "thrift/order.thrift"
+  
+  payment_service:
+    host: "localhost"
+    port: 9092
+    thrift_file: "thrift/payment.thrift"
+
+# Thrift 生成代码路径
+thrift_gen_path: "gen-py"
